@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: dim_date
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+  - name: agg_usage_weekly
+    description: "View: weekly usage per plan tier."
+  - name: mart_churn_watchlist
+    description: "Secure view: the retention team's call list."
+    columns:
+      - name: customer_id
+        data_tests: [unique]
+  - name: agg_plan_mix
+    description: "Dynamic table (target lag 1 hour)."
+  - name: mart_revenue_by_region
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ['billing_month', 'region_name']
+  - name: fct_payment
+    columns:
+      - name: payment_id
+        data_tests: [unique, not_null]
+  - name: fct_ticket
+    columns:
+      - name: ticket_id
+        data_tests: [unique, not_null]
+  - name: agg_ticket_daily
+    description: "Incremental, insert_overwrite: the whole table is replaced each run."
+  - name: mart_customer_monthly
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ['customer_id', 'month_start']
+  - name: mart_campaign_roi
+    columns:
+      - name: campaign_id
+        data_tests: [unique, not_null]

@@ -1,6 +1,6 @@
 # telco_lite: a small Snowflake dbt project
 
-A compact version of the telco project: 36 models instead of about 250. It reads the same bronze
+A compact version of the telco project: 47 models instead of about 250. It reads the same bronze
 source tables (`TELCO_PROD_XL_V2`: CORE, REF, BILLING, USAGE, CARE, NETWORK, MARKETING, PARTNER) and has three layers,
 three snapshots, a seed, macros and hooks. It is meant for demos and for testing the Snowflake
 dbt to BigQuery conversion flow end to end.
@@ -11,7 +11,7 @@ dbt to BigQuery conversion flow end to end.
 |---|---|---|---|
 | staging | `DBT_TELCO_LITE_STAGING` | view | `stg_customer`, `stg_account`, `stg_subscription`, `stg_plan`, `stg_region`, `stg_invoice`, `stg_payment`, `stg_cdr_voice`, `stg_cdr_data`, `stg_ticket`, `stg_cell_site`, `stg_outage`, `stg_campaign`, `stg_campaign_response`, `stg_recharge`, `stg_contract`, `stg_work_order`, `stg_partner_brand` |
 | intermediate | `DBT_TELCO_LITE_STAGING` | view / incremental / ephemeral | `int_subscription_enriched`, `int_usage_daily` (merge), `int_invoice_payments`, `int_cell_traffic_daily` (ephemeral), `int_campaign_conversions`, `int_contract_status` |
-| marts | `DBT_TELCO_LITE_MARTS` | table / incremental | `dim_customer`, `dim_plan`, `fct_usage_daily` (delete+insert), `fct_invoice`, `agg_revenue_monthly`, `mart_customer_360`, `dim_cell_site`, `fct_recharge` (append), `fct_campaign_performance`, `fct_work_order_sla`, `mart_network_daily` (merge), `agg_partner_lines` |
+| marts (gold) | `DBT_TELCO_LITE_MARTS` | table / view / secure view / ephemeral / dynamic table / incremental | `dim_customer`, `dim_plan`, `fct_usage_daily` (delete+insert), `fct_invoice`, `agg_revenue_monthly`, `mart_customer_360`, `dim_cell_site`, `fct_recharge` (append), `fct_campaign_performance`, `fct_work_order_sla`, `mart_network_daily` (merge), `agg_partner_lines`, `dim_date` (dbt_utils.date_spine), `agg_usage_weekly` (view), `mart_churn_watchlist` (secure view), `agg_plan_mix` (dynamic table), `mart_revenue_by_region` (permanent table, clustered), `fct_payment` (merge with merge_update_columns), `fct_ticket` (delete+insert, on_schema_change), `agg_ticket_daily` (insert_overwrite), `mart_customer_monthly` (merge, sync_all_columns), `mart_campaign_roi`, `eph_active_lines` (ephemeral) |
 | snapshots | `DBT_TELCO_LITE_SNAPSHOTS` | snapshot (check) | `snap_plan_catalog`, `snap_subscription_status`, `snap_contract` |
 | seed | `DBT_TELCO_LITE_STAGING` | seed | `plan_tier_map` |
 
@@ -45,3 +45,18 @@ dbt build            # seeds, models, snapshots and tests in order
 ```
 
 The source tables are read only. Everything is written to `DBT_TELCO_LITE_*` schemas.
+
+## Materializations covered
+
+| Type | Models |
+|---|---|
+| view | staging, `agg_usage_weekly`, `mart_churn_watchlist` (secure) |
+| table | `dim_*`, `fct_invoice`, `mart_customer_360`, `mart_revenue_by_region` (permanent, clustered), ... |
+| incremental merge | `int_usage_daily`, `mart_network_daily`, `fct_payment` (merge_update_columns), `mart_customer_monthly` |
+| incremental delete+insert | `fct_usage_daily`, `fct_ticket` |
+| incremental append | `fct_recharge` |
+| incremental insert_overwrite | `agg_ticket_daily` |
+| ephemeral | `int_cell_traffic_daily`, `eph_active_lines` |
+| dynamic table | `agg_plan_mix` |
+| snapshot (check) | `snap_plan_catalog`, `snap_subscription_status`, `snap_contract` |
+| seed | `plan_tier_map` |
