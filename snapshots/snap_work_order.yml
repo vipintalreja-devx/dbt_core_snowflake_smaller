@@ -1,0 +1,11 @@
+# A snapshot defined in YAML (dbt 1.9+), timestamp strategy; a work order deleted at the source gets a new deleted row.
+snapshots:
+  - name: snap_work_order
+    relation: ref('stg_work_order')
+    description: "SCD2 history of work orders, by their latest event time."
+    config:
+      unique_key: work_order_id
+      strategy: timestamp
+      updated_at: updated_at
+      hard_deletes: new_record
+      schema: dbt_telco_lite_snapshots

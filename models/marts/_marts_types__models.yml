@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: fct_call_daily_microbatch
+    description: "Incremental, microbatch: one batch per day from 2024-01-01, re-running the last 2 days."
+  - name: fct_outage
+    description: "Incremental merge with merge_exclude_columns and incremental_predicates."
+    columns:
+      - name: incident_id
+        data_tests: [unique, not_null]
+  - name: dim_partner
+    description: "Table with an enforced model contract."
+    config:
+      contract: {enforced: true}
+    columns:
+      - name: partner_brand_id
+        data_type: number(38, 0)
+        constraints:
+          - type: not_null
+          - type: primary_key
+      - name: brand_name
+        data_type: varchar
+      - name: operator_type
+        data_type: varchar
+      - name: contract_start
+        data_type: date
+      - name: revenue_share
+        data_type: number(9, 4)
+      - name: is_active
+        data_type: boolean
+  - name: py_plan_price_bands
+    description: "Snowpark Python model (table)."
+
+unit_tests:
+  - name: sla_buckets_on_work_orders
+    description: "sla_bucket: within target is MET, up to twice it LATE, beyond BREACHED, no time OPEN."
+    model: fct_work_order_sla
+    given:
+      - input: ref('stg_work_order')
+        rows:
+          - {work_order_id: 1, ticket_id: 10, minutes_to_dispatch: 30, minutes_to_complete: 400}
+          - {work_order_id: 2, ticket_id: 10, minutes_to_dispatch: 90, minutes_to_complete: 900}
+          - {work_order_id: 3, ticket_id: 10, minutes_to_dispatch: 200, minutes_to_complete: null}
+      - input: ref('stg_ticket')
+        rows:
+          - {ticket_id: 10, subscription_id: 100, priority: 'P2'}
+    expect:
+      rows:
+        - {work_order_id: 1, dispatch_sla: 'MET', completion_sla: 'MET'}
+        - {work_order_id: 2, dispatch_sla: 'LATE', completion_sla: 'LATE'}
+        - {work_order_id: 3, dispatch_sla: 'BREACHED', completion_sla: 'OPEN'}

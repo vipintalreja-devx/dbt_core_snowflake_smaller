@@ -1,3 +1,4 @@
+{{ config(materialized='table', transient=true, copy_grants=true) }}
 -- Lines and monthly charges per MVNO partner brand, with the partner's revenue share.
 select
     p.partner_brand_id,

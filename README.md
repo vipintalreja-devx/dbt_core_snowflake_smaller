@@ -1,6 +1,6 @@
 # telco_lite: a small Snowflake dbt project
 
-A compact version of the telco project: 47 models instead of about 250. It reads the same bronze
+A compact version of the telco project: 51 models instead of about 250. It reads the same bronze
 source tables (`TELCO_PROD_XL_V2`: CORE, REF, BILLING, USAGE, CARE, NETWORK, MARKETING, PARTNER) and has three layers,
 three snapshots, a seed, macros and hooks. It is meant for demos and for testing the Snowflake
 dbt to BigQuery conversion flow end to end.
@@ -51,12 +51,20 @@ The source tables are read only. Everything is written to `DBT_TELCO_LITE_*` sch
 | Type | Models |
 |---|---|
 | view | staging, `agg_usage_weekly`, `mart_churn_watchlist` (secure) |
-| table | `dim_*`, `fct_invoice`, `mart_customer_360`, `mart_revenue_by_region` (permanent, clustered), ... |
-| incremental merge | `int_usage_daily`, `mart_network_daily`, `fct_payment` (merge_update_columns), `mart_customer_monthly` |
-| incremental delete+insert | `fct_usage_daily`, `fct_ticket` |
+| table (transient, the default) | `dim_*`, `fct_invoice`, `mart_customer_360`, `agg_partner_lines` (copy_grants) |
+| table (permanent, clustered) | `mart_revenue_by_region` |
+| table with an enforced contract | `dim_partner` (column types and constraints in YAML) |
+| Python (Snowpark) table | `py_plan_price_bands` |
+| incremental merge | `int_usage_daily`, `mart_network_daily`, `mart_customer_monthly` (sync_all_columns) |
+| incremental merge, update columns + predicates | `fct_payment` (merge_update_columns, incremental_predicates) |
+| incremental merge, exclude columns + predicates | `fct_outage` (merge_exclude_columns, incremental_predicates) |
+| incremental delete+insert | `fct_usage_daily`, `fct_ticket` (append_new_columns) |
 | incremental append | `fct_recharge` |
 | incremental insert_overwrite | `agg_ticket_daily` |
+| incremental microbatch | `fct_call_daily_microbatch` (daily batches, lookback 2; `stg_cdr_voice` has event_time) |
 | ephemeral | `int_cell_traffic_daily`, `eph_active_lines` |
 | dynamic table | `agg_plan_mix` |
-| snapshot (check) | `snap_plan_catalog`, `snap_subscription_status`, `snap_contract` |
+| snapshot, check (SQL block) | `snap_plan_catalog`, `snap_subscription_status`, `snap_contract` |
+| snapshot, timestamp (YAML, hard_deletes new_record) | `snap_work_order` |
 | seed | `plan_tier_map` |
+| unit test | `sla_buckets_on_work_orders` (on `fct_work_order_sla`) |

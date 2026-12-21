@@ -1,3 +1,4 @@
+{{ config(event_time='event_date') }}
 select
     call_id,
     subscription_id,
