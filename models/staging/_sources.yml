@@ -12,6 +12,7 @@ sources:
           - name: customer_id
             data_tests: [unique, not_null]
       - name: account
+      - name: contract
       - name: subscription
         description: "One row per line, current state. IS_DELETED = soft delete."
 
@@ -29,6 +30,7 @@ sources:
     tables:
       - name: invoice
       - name: payment
+      - name: recharge
 
   - name: usage
     description: "Mediation feeds (CDRs)."
@@ -47,3 +49,26 @@ sources:
     schema: CARE
     tables:
       - name: ticket
+      - name: work_order
+
+  - name: network
+    description: "OSS: cell sites and outages."
+    database: "{{ var('bronze_database', 'TELCO_PROD_XL_V2') }}"
+    schema: NETWORK
+    tables:
+      - name: cell_site
+      - name: outage_incident
+
+  - name: marketing
+    database: "{{ var('bronze_database', 'TELCO_PROD_XL_V2') }}"
+    schema: MARKETING
+    tables:
+      - name: campaign
+      - name: campaign_response
+
+  - name: partner
+    description: "MVNO partner brands hosted on the network."
+    database: "{{ var('bronze_database', 'TELCO_PROD_XL_V2') }}"
+    schema: PARTNER
+    tables:
+      - name: partner_brand

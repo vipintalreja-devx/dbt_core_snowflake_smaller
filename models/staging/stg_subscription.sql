@@ -12,6 +12,7 @@ select
     monthly_charges::number(18, 2)              as monthly_charges_php,
     total_charges::number(18, 2)                as total_charges_php,
     tenure_months,
-    home_cell_id
+    home_cell_id,
+    partner_brand_id
 from {{ source('core', 'subscription') }}
 where not nvl(is_deleted, false)

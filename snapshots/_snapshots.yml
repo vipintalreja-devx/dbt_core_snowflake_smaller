@@ -5,3 +5,5 @@ snapshots:
     description: "SCD2 history of the plan catalog."
   - name: snap_subscription_status
     description: "SCD2 history of each line's status, plan and price."
+  - name: snap_contract
+    description: "SCD2 history of contracts."

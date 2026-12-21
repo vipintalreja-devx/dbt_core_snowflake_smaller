@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: dim_cell_site
+    columns:
+      - name: cell_id
+        data_tests: [unique, not_null]
+      - name: region_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_region')
+                field: region_id
+              config: {severity: warn}
+  - name: fct_recharge
+    columns:
+      - name: recharge_id
+        data_tests: [unique, not_null]
+      - name: amount_php
+        data_tests: [non_negative]
+  - name: fct_campaign_performance
+    columns:
+      - name: campaign_id
+        data_tests: [unique, not_null]
+  - name: fct_work_order_sla
+    columns:
+      - name: work_order_id
+        data_tests: [unique, not_null]
+      - name: dispatch_sla
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['MET', 'LATE', 'BREACHED', 'OPEN']
+  - name: mart_network_daily
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ['region_id', 'event_date']
+  - name: agg_partner_lines
+    columns:
+      - name: partner_brand_id
+        data_tests: [unique, not_null]
