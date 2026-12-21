@@ -1,0 +1,49 @@
+version: 2
+
+# Bronze: the operational schemas of TELCO_PROD_XL_V2, read in place (dbt never copies them).
+sources:
+  - name: core
+    description: "CRM / BSS master data."
+    database: "{{ var('bronze_database', 'TELCO_PROD_XL_V2') }}"
+    schema: CORE
+    tables:
+      - name: customer
+        columns:
+          - name: customer_id
+            data_tests: [unique, not_null]
+      - name: account
+      - name: subscription
+        description: "One row per line, current state. IS_DELETED = soft delete."
+
+  - name: ref
+    description: "Reference data."
+    database: "{{ var('bronze_database', 'TELCO_PROD_XL_V2') }}"
+    schema: REF
+    tables:
+      - name: plan_catalog
+      - name: geo_region
+
+  - name: billing
+    database: "{{ var('bronze_database', 'TELCO_PROD_XL_V2') }}"
+    schema: BILLING
+    tables:
+      - name: invoice
+      - name: payment
+
+  - name: usage
+    description: "Mediation feeds (CDRs)."
+    database: "{{ var('bronze_database', 'TELCO_PROD_XL_V2') }}"
+    schema: USAGE
+    tables:
+      - name: cdr_voice
+        config:
+          loaded_at_field: ingested_at
+          freshness:
+            warn_after: {count: 24, period: hour}
+      - name: cdr_data
+
+  - name: care
+    database: "{{ var('bronze_database', 'TELCO_PROD_XL_V2') }}"
+    schema: CARE
+    tables:
+      - name: ticket

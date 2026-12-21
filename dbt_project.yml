@@ -1,0 +1,62 @@
+name: 'telco_lite'
+version: '1.0.0'
+config-version: 2
+profile: 'telco_lite'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets: ["target", "dbt_packages"]
+
+# Run audit: one control table, one row per run and one per built node (macros/audit.sql).
+on-run-start:
+  - "{{ audit_create_table() }}"
+  - "{{ audit_run_started() }}"
+on-run-end:
+  - "{{ audit_run_results(results) }}"
+
+vars:
+  # Business timezone for every *_local / *_date column.
+  local_tz: 'Asia/Manila'
+  # First business date loaded by the incremental models on a full refresh.
+  history_start_date: '2024-01-01'
+  # Days re-processed on every incremental run (late-arriving usage).
+  lookback_days: 3
+  # A subscription with no usage for this many days counts as dormant.
+  dormant_after_days: 30
+
+models:
+  telco_lite:
+    +query_tag: 'dbt_telco_lite'
+    staging:
+      +schema: staging
+      +materialized: view
+      +tags: ['staging']
+    intermediate:
+      +schema: staging
+      +materialized: view
+      +tags: ['intermediate']
+    marts:
+      +schema: marts
+      +materialized: table
+      +tags: ['marts']
+      # every mart records itself in the audit table after it is built
+      +post-hook:
+        - "{{ audit_model_built() }}"
+
+snapshots:
+  telco_lite:
+    +target_schema: dbt_telco_lite_snapshots
+
+seeds:
+  telco_lite:
+    +schema: staging
+    +tags: ['seed']
+
+data_tests:
+  telco_lite:
+    +severity: error

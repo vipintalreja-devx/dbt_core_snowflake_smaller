@@ -1,0 +1,4 @@
+contract_type,tier,min_commitment_months
+MONTH-TO-MONTH,FLEX,0
+ONE YEAR,STANDARD,12
+TWO YEAR,PREMIUM,24

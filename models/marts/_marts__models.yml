@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: dim_customer
+    description: "Customer dimension (test customers removed)."
+    columns:
+      - name: customer_key
+        data_tests: [unique, not_null]
+  - name: dim_plan
+    columns:
+      - name: plan_id
+        data_tests: [unique, not_null]
+  - name: fct_usage_daily
+    description: "Daily usage per line (incremental, delete+insert on subscription_id + event_date)."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ['subscription_id', 'event_date']
+    columns:
+      - name: voice_minutes
+        data_tests: [non_negative]
+  - name: fct_invoice
+    columns:
+      - name: invoice_id
+        data_tests: [unique, not_null]
+      - name: aging_bucket
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['CURRENT', '1-30', '31-60', '60+']
+  - name: agg_revenue_monthly
+    columns:
+      - name: billing_month
+        data_tests: [unique]
+  - name: mart_customer_360
+    description: "Customer 360 for the care and retention teams."
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: churn_risk
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['HIGH', 'MEDIUM', 'LOW']

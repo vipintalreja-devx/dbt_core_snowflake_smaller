@@ -1,0 +1,11 @@
+version: 2
+
+seeds:
+  - name: plan_tier_map
+    description: "Commercial tier for each contract type (owned by Marketing)."
+    config:
+      column_types:
+        min_commitment_months: number(3, 0)
+    columns:
+      - name: contract_type
+        data_tests: [unique, not_null]

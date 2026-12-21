@@ -1,0 +1,7 @@
+version: 2
+
+snapshots:
+  - name: snap_plan_catalog
+    description: "SCD2 history of the plan catalog."
+  - name: snap_subscription_status
+    description: "SCD2 history of each line's status, plan and price."

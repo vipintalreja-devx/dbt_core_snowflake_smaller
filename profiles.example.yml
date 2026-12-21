@@ -1,0 +1,14 @@
+# Copy to ~/.dbt/profiles.yml and fill in your account. No secrets in this repo.
+telco_lite:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: '<account_locator>'
+      user: '<user>'
+      authenticator: externalbrowser
+      role: DBT_ROLE
+      warehouse: ETL_WH
+      database: TELCO_PROD_XL_V2
+      schema: DBT_TELCO_LITE
+      threads: 4
